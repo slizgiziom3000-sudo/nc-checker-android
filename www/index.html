@@ -15,7 +15,8 @@ window.addEventListener("pagehide",function(){log("pagehide (reload/exit)")});
 var H=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp;
 window.mcBridge={fetchText:async function(url){
   try{var u=new URL(url);
-    if(u.protocol!=="https:"||u.hostname!=="auth.roblox.com"||u.pathname!=="/v1/usernames/validate")return{error:"blocked url"};
+    var allowedFetch=[{host:"auth.roblox.com",path:"/v1/usernames/validate"},{host:"www.tiktok.com",path:"/api/check/username/"}];
+    if(u.protocol!=="https:"||!allowedFetch.some(function(a){return u.hostname===a.host&&u.pathname.startsWith(a.path)}))return{error:"blocked url"};
     var r=await H.get({url:u.href,responseType:"text",connectTimeout:9000,readTimeout:9000,headers:{"Accept":"application/json"}});
     var b=typeof r.data==="string"?r.data:JSON.stringify(r.data);
     return{status:r.status,body:b.slice(0,200000)};
